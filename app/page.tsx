@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 interface Todo {
   id: number;
@@ -14,6 +14,7 @@ export default function Home() {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [task, setTask] = useState<string>("");
   const [filter, setFilter] = useState<FilterType>("all");
+  const [isLoaded, setIsLoaded] = useState<boolean>(false);
 
   const addTodo = () => {
     if (!task.trim()) return;
@@ -51,6 +52,25 @@ export default function Home() {
 
     return true;
   });
+
+  useEffect(() => {
+    const savedTodos = localStorage.getItem("todos");
+    if (savedTodos) {
+      try {
+        setTodos(JSON.parse(savedTodos));
+      } catch (err) {
+        throw new Error("unable to parse todos");
+      }
+    }
+
+    setIsLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isLoaded) return;
+
+    localStorage.setItem("todos", JSON.stringify(todos));
+  }, [todos, isLoaded]);
 
   return (
     <main className="min-h-screen flex  flex-1 items-center justify-center p-4">
