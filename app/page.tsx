@@ -122,7 +122,17 @@ export default function Home() {
             <p className="text-sm text-gray-600">Completed</p>
           </div>
         </div>
-        <div className="mb-6 flex gap-2">
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            addTodo();
+          }}
+          className="mb-6 flex gap-2"
+        >
+          <label htmlFor="todo-input" className="sr-only">
+            Enter a task
+          </label>
           <input
             type="text"
             placeholder="Enter a task..."
@@ -131,12 +141,14 @@ export default function Home() {
             className="flex-1 rounded-lg text-gray-600 border border-gray-300 px-4 py-2 outline-none focus:border-blue-500 "
           />
           <button
+            type="submit"
             onClick={addTodo}
             className="rounded-lg bg-blue-600 px-5 py-2 font-medium text-white hover:bg-blue-700"
           >
             Add
           </button>
-        </div>
+        </form>
+
         <div className="mb-4 flex gap-2">
           {(["all", "active", "completed"] as const).map((item) => (
             <button
@@ -228,6 +240,7 @@ export default function Home() {
 
                       <button
                         onClick={() => deleteTodo(todo.id)}
+                        aria-label={`Delete ${todo.title}`}
                         className="text-sm font-medium text-red-500"
                       >
                         Delete
