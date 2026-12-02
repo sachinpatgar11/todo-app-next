@@ -72,12 +72,36 @@ export default function Home() {
     localStorage.setItem("todos", JSON.stringify(todos));
   }, [todos, isLoaded]);
 
+  const totalTodos = todos.length;
+
+  const completedTodos = todos.filter((todo) => todo.completed).length;
+
+  const activeTodos = totalTodos - completedTodos;
+
   return (
     <main className="min-h-screen flex  flex-1 items-center justify-center p-4">
       <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-lg">
         <h1 className="mb-6 text-3xl font-bold text-gray-800">
           Todo Application
         </h1>
+        <div className="mb-6 grid grid-cols-3 gap-3">
+          <div className="rounded-lg bg-blue-50 p-3 text-center">
+            <p className="text-2xl font-bold text-blue-600">{totalTodos}</p>
+            <p className="text-sm text-gray-600">Total</p>
+          </div>
+
+          <div className="rounded-lg bg-orange-50 p-3 text-center">
+            <p className="text-2xl font-bold text-orange-600">{activeTodos}</p>
+            <p className="text-sm text-gray-600">Active</p>
+          </div>
+
+          <div className="rounded-lg bg-green-50 p-3 text-center">
+            <p className="text-2xl font-bold text-green-600">
+              {completedTodos}
+            </p>
+            <p className="text-sm text-gray-600">Completed</p>
+          </div>
+        </div>
         <div className="mb-6 flex gap-2">
           <input
             type="text"
@@ -110,36 +134,44 @@ export default function Home() {
         </div>
 
         <ul className="space-y-3">
-          {filteredTodos.map((todo) => (
-            <li
-              key={todo.id}
-              className="flex items-center justify-between rounded-lg border p-3"
-            >
-              <div className="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  checked={todo.completed}
-                  onChange={() => toggleTodo(todo.id)}
-                  className="h-4 w-4 cursor-pointer accent-blue-600"
-                />
-                <span
-                  className={
-                    todo.completed
-                      ? "text-gray-400 line-through"
-                      : "text-gray-800"
-                  }
-                >
-                  {todo.title}
-                </span>
-              </div>
-              <button
-                onClick={() => deleteTodo(todo.id)}
-                className="text-sm font-medium text-red-500 hover:text-red-700"
-              >
-                Delete
-              </button>
+          {filteredTodos.length === 0 ? (
+            <li className="py-8 text-center text-gray-500">
+              {todos.length === 0
+                ? "No tasks yet. Add your first task!"
+                : "No tasks found for this filter."}
             </li>
-          ))}
+          ) : (
+            filteredTodos.map((todo) => (
+              <li
+                key={todo.id}
+                className="flex items-center justify-between rounded-lg border p-3"
+              >
+                <div className="flex items-center gap-3">
+                  <input
+                    type="checkbox"
+                    checked={todo.completed}
+                    onChange={() => toggleTodo(todo.id)}
+                    className="h-4 w-4 cursor-pointer accent-blue-600"
+                  />
+                  <span
+                    className={
+                      todo.completed
+                        ? "text-gray-400 line-through"
+                        : "text-gray-800"
+                    }
+                  >
+                    {todo.title}
+                  </span>
+                </div>
+                <button
+                  onClick={() => deleteTodo(todo.id)}
+                  className="text-sm font-medium text-red-500 hover:text-red-700"
+                >
+                  Delete
+                </button>
+              </li>
+            ))
+          )}
         </ul>
       </div>
     </main>
