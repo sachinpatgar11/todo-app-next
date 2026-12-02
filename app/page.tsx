@@ -15,6 +15,8 @@ export default function Home() {
   const [task, setTask] = useState<string>("");
   const [filter, setFilter] = useState<FilterType>("all");
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editedTitle, setEditedTitle] = useState<string>("");
 
   const addTodo = () => {
     if (!task.trim()) return;
@@ -77,6 +79,24 @@ export default function Home() {
   const completedTodos = todos.filter((todo) => todo.completed).length;
 
   const activeTodos = totalTodos - completedTodos;
+
+  const editTodo = (todo: Todo) => {
+    setEditingId(todo.id);
+    setEditedTitle(todo.title);
+  };
+
+  const saveTodo = (id: number) => {
+    if (!editedTitle.trim()) return;
+
+    setTodos((prevTodos) =>
+      prevTodos.map((todo) =>
+        todo.id === id ? { ...todo, title: editedTitle.trim() } : todo,
+      ),
+    );
+
+    setEditingId(null);
+    setEditedTitle("");
+  };
 
   return (
     <main className="min-h-screen flex  flex-1 items-center justify-center p-4">
@@ -144,31 +164,77 @@ export default function Home() {
             filteredTodos.map((todo) => (
               <li
                 key={todo.id}
-                className="flex items-center justify-between rounded-lg border p-3"
+                className="flex items-center justify-between gap-3 rounded-lg border p-3"
               >
-                <div className="flex items-center gap-3">
-                  <input
-                    type="checkbox"
-                    checked={todo.completed}
-                    onChange={() => toggleTodo(todo.id)}
-                    className="h-4 w-4 cursor-pointer accent-blue-600"
-                  />
-                  <span
-                    className={
-                      todo.completed
-                        ? "text-gray-400 line-through"
-                        : "text-gray-800"
-                    }
-                  >
-                    {todo.title}
-                  </span>
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  {editingId !== todo.id && (
+                    <input
+                      type="checkbox"
+                      checked={todo.completed}
+                      onChange={() => toggleTodo(todo.id)}
+                      className="h-4 w-4 cursor-pointer accent-blue-600"
+                    />
+                  )}
+
+                  {editingId === todo.id ? (
+                    <input
+                      type="text"
+                      value={editedTitle}
+                      onChange={(e) => setEditedTitle(e.target.value)}
+                      className="min-w-0 flex-1 text-gray-600 rounded border px-2 py-1 outline-none focus:border-blue-500"
+                    />
+                  ) : (
+                    <span
+                      className={`break-words ${
+                        todo.completed
+                          ? "text-gray-400 line-through"
+                          : "text-gray-800"
+                      }`}
+                    >
+                      {todo.title}
+                    </span>
+                  )}
                 </div>
-                <button
-                  onClick={() => deleteTodo(todo.id)}
-                  className="text-sm font-medium text-red-500 hover:text-red-700"
-                >
-                  Delete
-                </button>
+
+                <div className="flex shrink-0 items-center gap-2">
+                  {editingId === todo.id ? (
+                    <>
+                      <button
+                        onClick={() => saveTodo(todo.id)}
+                        className="text-sm font-medium text-green-600"
+                      >
+                        Save
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setEditingId(null);
+                          setEditedTitle("");
+                        }}
+                        className="text-sm text-gray-500"
+                      >
+                        Cancel
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        onClick={() => editTodo(todo)}
+                        disabled={todo.completed}
+                        className="text-sm font-medium text-blue-600 disabled:opacity-40"
+                      >
+                        Edit
+                      </button>
+
+                      <button
+                        onClick={() => deleteTodo(todo.id)}
+                        className="text-sm font-medium text-red-500"
+                      >
+                        Delete
+                      </button>
+                    </>
+                  )}
+                </div>
               </li>
             ))
           )}
