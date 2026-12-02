@@ -25,6 +25,18 @@ export default function Home() {
     setTask("");
   };
 
+  const toggleTodo = (id: number) => {
+    setTodos((previosTodos) =>
+      previosTodos.map((todo) =>
+        todo.id === id ? { ...todo, completed: !todo.completed } : todo,
+      ),
+    );
+  };
+
+  const deleteTodo = (id: number) => {
+    setTodos((previousTodos) => previousTodos.filter((todo) => todo.id !== id));
+  };
+
   return (
     <main className="min-h-screen flex  flex-1 items-center justify-center p-4">
       <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-lg">
@@ -49,8 +61,33 @@ export default function Home() {
 
         <ul className="space-y-3">
           {todos.map((todo) => (
-            <li key={todo.id} className="rounded-lg border p-3">
-              {todo.title}
+            <li
+              key={todo.id}
+              className="flex items-center justify-between rounded-lg border p-3"
+            >
+              <div className="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={todo.completed}
+                  onChange={() => toggleTodo(todo.id)}
+                  className="h-4 w-4 cursor-pointer accent-blue-600"
+                />
+                <span
+                  className={
+                    todo.completed
+                      ? "text-gray-400 line-through"
+                      : "text-gray-800"
+                  }
+                >
+                  {todo.title}
+                </span>
+              </div>
+              <button
+                onClick={() => deleteTodo(todo.id)}
+                className="text-sm font-medium text-red-500 hover:text-red-700"
+              >
+                Delete
+              </button>
             </li>
           ))}
         </ul>
