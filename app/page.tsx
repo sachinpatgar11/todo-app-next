@@ -8,9 +8,12 @@ interface Todo {
   completed: boolean;
 }
 
+type FilterType = "all" | "active" | "completed";
+
 export default function Home() {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [task, setTask] = useState<string>("");
+  const [filter, setFilter] = useState<FilterType>("all");
 
   const addTodo = () => {
     if (!task.trim()) return;
@@ -37,6 +40,18 @@ export default function Home() {
     setTodos((previousTodos) => previousTodos.filter((todo) => todo.id !== id));
   };
 
+  const filteredTodos = todos.filter((todo) => {
+    if (filter === "active") {
+      return !todo.completed;
+    }
+
+    if (filter === "completed") {
+      return todo.completed;
+    }
+
+    return true;
+  });
+
   return (
     <main className="min-h-screen flex  flex-1 items-center justify-center p-4">
       <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-lg">
@@ -58,9 +73,24 @@ export default function Home() {
             Add
           </button>
         </div>
+        <div className="mb-4 flex gap-2">
+          {(["all", "active", "completed"] as const).map((item) => (
+            <button
+              key={item}
+              onClick={() => setFilter(item)}
+              className={`rounded-lg px-4 py-2 text-sm font-medium capitalize ${
+                filter === item
+                  ? "bg-blue-600 text-white"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+              }`}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
 
         <ul className="space-y-3">
-          {todos.map((todo) => (
+          {filteredTodos.map((todo) => (
             <li
               key={todo.id}
               className="flex items-center justify-between rounded-lg border p-3"
